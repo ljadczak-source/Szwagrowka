@@ -2040,14 +2040,48 @@
       }
     };
 
-    // ==================== START APLIKACJI ====================
+    // ==================== AUTO-ODŚWIEŻANIE I START ====================
+    const AUTO_REFRESH_MS = 5 * 60 * 1000; // co 5 minut, gdy aplikacja jest otwarta
+    const STALE_AFTER_MS  = 60 * 1000;     // po powrocie z tła odśwież, jeśli minęła min. 1 minuta
+
+    function isDataStale() {
+      if (!state.cachedAt) return true;
+      return (Date.now() - new Date(state.cachedAt).getTime()) >= STALE_AFTER_MS;
+    }
+
     (function init() {
       const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
       applyTheme(savedTheme);
 
+      let swReg = null;
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js")
+          .then((reg) => { swReg = reg; })
+          .catch(() => {});
       }
+
+      // 1. Odśwież dane (i sprawdź aktualizację apki) po powrocie z tła
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+        if (swReg) swReg.update().catch(() => {});
+        if (state.pin !== null && navigator.onLine && isDataStale()) {
+          refreshData({ silent: true });
+        }
+      });
+
+      // 2. Odśwież po odzyskaniu internetu
+      window.addEventListener("online", () => {
+        if (state.pin !== null) {
+          refreshData({ silent: true });
+        }
+      });
+
+      // 3. Cykliczne odświeżanie, gdy apka jest aktywnie otwarta
+      setInterval(() => {
+        if (document.visibilityState === "visible" && state.pin !== null && navigator.onLine) {
+          refreshData({ silent: true });
+        }
+      }, AUTO_REFRESH_MS);
 
       const hasCache = loadCache();
       if (hasCache && state.pin !== null) {
