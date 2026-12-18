@@ -1,1 +1,2067 @@
-<link rel="manifest" href="manifest.json">
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Szwagrówka" />
+  <title>Szwagrówka — Rozliczenia</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2a42;
+      --bg-input: #0f172a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+      --sidebar-w: 256px;
+      --bottom-nav-h: 66px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* ---------- PIN LOGIN SCREEN ---------- */
+    .lock-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.12), transparent 45%),
+        var(--bg);
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--accent);
+      margin: 0 auto 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .lock-card h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .lock-sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      padding-right: 44px;
+      padding-left: 44px;
+    }
+
+    .input-icon-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .error-banner {
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--rose);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .advanced-toggle {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ---------- APP SHELL ---------- */
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+    }
+
+    .sidebar {
+      display: none;
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .side-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-dim);
+      padding: 0 10px;
+      margin: 14px 0 8px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover { background: var(--bg-card-hover); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+
+    /* ---------- TOPBAR ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .page-heading {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .status-dot.offline { background: var(--amber); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+
+    .spin svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Edition pills bar */
+    .editions-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      max-width: 1240px;
+      margin: 0 auto;
+      scrollbar-width: none;
+    }
+    .editions-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ---------- CONTENT ---------- */
+    .content {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.hero {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, var(--bg-card), color-mix(in srgb, var(--accent) 9%, var(--bg-card)));
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: clamp(19px, 4.2vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.sky { color: var(--sky); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ---------- CHART ---------- */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 190px;
+      min-width: 420px;
+      padding: 22px 4px 26px;
+      position: relative;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      min-width: 34px;
+    }
+
+    .bar-val {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 34px;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      background: color-mix(in srgb, var(--border) 50%, transparent);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--sky), var(--accent));
+      border-radius: 8px 8px 3px 3px;
+      transition: height 0.35s ease;
+      min-height: 2px;
+    }
+
+    .bar-fill.zero {
+      background: transparent;
+      min-height: 0;
+    }
+
+    .bar-lbl {
+      position: absolute;
+      bottom: -22px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ---------- LEADERBOARD / PROGRESS ---------- */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rank-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rank-name {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--sky-soft);
+      color: var(--sky);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rank-amounts {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .rank-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 7px;
+      width: 100%;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border) 70%, transparent);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--sky));
+      transition: width 0.35s ease;
+    }
+
+    .progress-bar.amber {
+      background: linear-gradient(90deg, var(--amber), #fb923c);
+    }
+
+    /* ---------- TOOLBAR & CONTROLS ---------- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      max-width: 320px;
+      padding: 9px 13px;
+      font-size: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ---------- MEMBER ACCORDION CARDS ---------- */
+    .member-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .member-summary {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .member-summary:hover { background: var(--bg-card-hover); }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .member-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.green { background: var(--accent-soft); color: var(--accent); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.muted { background: color-mix(in srgb, var(--border) 80%, transparent); color: var(--text-muted); }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); }
+
+    .chevron {
+      color: var(--text-dim);
+      transition: transform 0.2s;
+    }
+    .member-card.open .chevron { transform: rotate(180deg); }
+
+    .member-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .member-card.open .member-body { display: block; }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .month-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .month-chip.paid {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--accent-soft);
+    }
+
+    .month-chip-name { font-size: 11px; color: var(--text-muted); }
+    .month-chip-val { font-size: 13px; font-weight: 700; }
+    .month-chip.paid .month-chip-val { color: var(--accent); }
+
+    .sub-exp-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ---------- RESPONSIVE MATRIX TABLE ---------- */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    th:first-child { background: var(--bg-elev); z-index: 4; }
+    tbody tr:hover td { background: var(--bg-card-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+    tfoot td {
+      background: var(--bg-elev);
+      font-weight: 800;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+    }
+    tfoot td:first-child { background: var(--bg-elev); }
+
+    .cell-paid {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .cell-zero { color: var(--text-dim); }
+
+    /* ---------- PLACES ---------- */
+    .places-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .place-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .place-card:hover {
+      border-color: var(--sky);
+      background: var(--bg-card-hover);
+    }
+
+    .place-domain {
+      font-weight: 700;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .place-url {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      word-break: break-all;
+      margin-top: 2px;
+    }
+
+    /* ---------- BOTTOM NAV (MOBILE) ---------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      height: var(--bottom-nav-h);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bnav-btn.active { color: var(--accent); }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 700; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions .btn { flex: 1; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* ---------- TOAST & EMPTY ---------- */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ---------- BREAKPOINTS ---------- */
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .member-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .places-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content { padding: 22px 24px; gap: 20px; }
+      .topbar { padding: 14px 24px; }
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar { display: flex; }
+      .bottom-nav { display: none; }
+      .mobile-logo { display: none; }
+      .editions-bar { display: none; }
+      .main-area { padding-bottom: 32px; }
+      .grid-2 { grid-template-columns: 1.35fr 1fr; }
+      .toast { bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOCK / PIN SCREEN ==================== -->
+  <section id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-badge">SZ</div>
+      <h1>Szwagrówka</h1>
+      <p class="lock-sub">Wpisz PIN ekipy, aby pobrać aktualne rozliczenia z Arkusza Google.</p>
+
+      <div id="lockError" class="error-banner hidden"></div>
+
+      <form id="lockForm">
+        <label class="field-label" for="lockPinInput">PIN dostępu</label>
+        <div class="input-wrap">
+          <input
+            id="lockPinInput"
+            class="input pin-input"
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            placeholder="••••"
+          />
+          <button type="button" class="input-icon-btn" id="toggleLockPin" aria-label="Pokaż PIN">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <div id="lockAdvancedWrap" class="hidden" style="margin-bottom: 14px;">
+          <label class="field-label" for="lockUrlInput">Adres API (Google Apps Script)</label>
+          <input id="lockUrlInput" class="input" type="url" style="font-size:13px;" />
+        </div>
+
+        <button type="submit" id="lockSubmitBtn" class="btn btn-primary">
+          Otwórz rozliczenia
+        </button>
+      </form>
+
+      <div class="advanced-toggle">
+        <button type="button" id="toggleAdvancedBtn" class="link-btn">Zmień adres API</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">SZ</div>
+        <div>
+          <div class="brand-title">Szwagrówka</div>
+          <div class="brand-sub">Rozliczenia ekipy</div>
+        </div>
+      </div>
+
+      <div class="side-section-title">Widoki</div>
+      <nav class="nav-list" id="sidebarNav"></nav>
+
+      <div class="side-section-title">Edycje</div>
+      <div class="nav-list" id="sidebarEditions"></div>
+
+      <div class="sidebar-footer">
+        <div id="sidebarSyncText">Gotowe</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" style="flex:1; padding:8px 10px; font-size:13px;" id="sidebarRefreshBtn">Odśwież</button>
+          <button class="btn btn-secondary" style="padding:8px 10px; font-size:13px;" id="sidebarSettingsBtn">Ustawienia</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="topbar-left">
+            <div class="mobile-logo">SZ</div>
+            <div style="min-width:0;">
+              <div class="page-heading" id="topTitle">Szwagrówka</div>
+              <div class="sync-meta" id="syncMeta">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="syncMetaText">Ładowanie…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="icon-btn" id="themeToggleBtn" title="Zmień motyw" aria-label="Zmień motyw">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button class="icon-btn" id="refreshBtn" title="Odśwież z Google Sheets" aria-label="Odśwież dane">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+            <button class="icon-btn" id="settingsBtn" title="Ustawienia" aria-label="Ustawienia">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="editions-bar" id="mobileEditions"></div>
+      </header>
+
+      <main class="content" id="mainContent"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Ustawienia</div>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Zamknij">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="settingsError" class="error-banner hidden"></div>
+
+      <label class="field-label" for="settingsPin">PIN dostępu</label>
+      <div class="input-wrap">
+        <input id="settingsPin" class="input" type="password" inputmode="numeric" placeholder="Zostaw puste jeśli bez PIN-u" />
+      </div>
+
+      <label class="field-label" for="settingsUrl">Adres Google Apps Script (/exec)</label>
+      <div class="input-wrap">
+        <input id="settingsUrl" class="input" type="url" style="font-size:13px;" />
+      </div>
+      <div style="margin-top:-8px; margin-bottom:14px;">
+        <button type="button" class="link-btn" id="resetDefaultUrlBtn">Przywróć domyślny adres arkusza</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Zapisz i odśwież</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="font-size:13px; color:var(--text-muted);">Wyloguj i wyczyść pamięć podręczną na tym urządzeniu</div>
+        <button type="button" class="btn btn-danger" style="padding:8px 12px; font-size:13px;" id="logoutBtn">Wyloguj</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ==================== KONFIGURACJA ====================
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbynqX81MNQj5jDqKjd9gHqnj9omEYuAN7A45RuPxweTyoc-bJ-vacOWze7NKzphkvkPdA/exec";
+    const STORAGE_KEYS = {
+      apiUrl: "szwagrowka_api_url_v1",
+      pin: "szwagrowka_pin_v1",
+      cache: "szwagrowka_cache_v1",
+      theme: "szwagrowka_theme_v1"
+    };
+
+    // ==================== STAN APLIKACJI ====================
+    const state = {
+      apiUrl: localStorage.getItem(STORAGE_KEYS.apiUrl) || DEFAULT_API_URL,
+      pin: localStorage.getItem(STORAGE_KEYS.pin),
+      data: null,
+      cachedAt: null,
+      selectedEditionId: null,
+      activeTab: "overview",
+      paymentsMode: window.innerWidth >= 900 ? "table" : "cards",
+      searchQuery: "",
+      hideZero: false,
+      expandedMembers: new Set(),
+      loading: false,
+      offlineMode: false
+    };
+
+    const NAV_ITEMS = [
+      { id: "overview", label: "Przegląd", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>' },
+      { id: "payments", label: "Wpłaty", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+      { id: "expenses", label: "Wydatki", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>' },
+      { id: "places", label: "Miejsca", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' }
+    ];
+
+    // ==================== HELPERY ====================
+    const fmtPLN = (n) => {
+      const val = Number(n) || 0;
+      const clean = Math.abs(val) < 0.005 ? 0 : val;
+      return clean.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+    };
+
+    const fmtShortPLN = (n) => {
+      const val = Number(n) || 0;
+      const clean = Math.abs(val) < 0.005 ? 0 : val;
+      if (Number.isInteger(clean)) return clean.toLocaleString("pl-PL") + " zł";
+      return clean.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+    };
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const initials = (name) => {
+      const parts = String(name || "?").trim().split(/\s+/);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+    };
+
+    const shortMonth = (m) => {
+      const map = {
+        "styczeń": "Sty", "luty": "Lut", "marzec": "Mar", "kwiecień": "Kwi",
+        "maj": "Maj", "czerwiec": "Cze", "czerwiec2": "Cze II", "lipiec": "Lip",
+        "sierpień": "Sie", "wrzesień": "Wrz", "październik": "Paź",
+        "listopad": "Lis", "grudzień": "Gru"
+      };
+      return map[String(m).trim().toLowerCase()] || String(m).slice(0, 4);
+    };
+
+    function extractYear(id) {
+      const m = String(id || "").match(/(20\d{2})/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function normalizeData(raw) {
+      const editions = Array.isArray(raw.editions) ? [...raw.editions] : [];
+      editions.sort((a, b) => extractYear(b.id) - extractYear(a.id));
+      return {
+        editions,
+        places: Array.isArray(raw.places) ? raw.places : [],
+        updatedAt: raw.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("metaThemeColor").setAttribute("content", t === "light" ? "#f1f5f9" : "#0b1120");
+      localStorage.setItem(STORAGE_KEYS.theme, t);
+    }
+
+    function formatSyncTime(iso) {
+      if (!iso) return "";
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    // ==================== POBIERANIE DANYCH ====================
+    async function fetchFromSheet(url, pin) {
+      const base = (url || DEFAULT_API_URL).trim();
+      const sep = base.includes("?") ? "&" : "?";
+      const fullUrl = base + sep + "pin=" + encodeURIComponent(pin || "");
+
+      const res = await fetch(fullUrl, { method: "GET", redirect: "follow" });
+      if (!res.ok) throw new Error("Błąd serwera (" + res.status + ")");
+      const json = await res.json();
+      if (json && json.error) throw new Error(json.error);
+      if (!json || !Array.isArray(json.editions)) throw new Error("Nieoczekiwany format danych z arkusza");
+      return normalizeData(json);
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.cache);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && Array.isArray(parsed.data.editions)) {
+          state.data = parsed.data;
+          state.cachedAt = parsed.cachedAt;
+          if (!state.selectedEditionId && state.data.editions.length) {
+            state.selectedEditionId = state.data.editions[0].id;
+          }
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function saveCache(data) {
+      const now = new Date().toISOString();
+      state.data = data;
+      state.cachedAt = now;
+      if (!state.selectedEditionId || !data.editions.some(e => e.id === state.selectedEditionId)) {
+        state.selectedEditionId = data.editions[0]?.id || null;
+      }
+      localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({ data, cachedAt: now }));
+    }
+
+    async function refreshData({ silent = false } = {}) {
+      if (state.loading) return;
+      state.loading = true;
+      updateSyncUI();
+
+      try {
+        const data = await fetchFromSheet(state.apiUrl, state.pin);
+        state.offlineMode = false;
+        saveCache(data);
+        showApp();
+        renderAll();
+        if (!silent) showToast("Zaktualizowano z Arkusza Google");
+      } catch (err) {
+        const msg = err.message || "Brak połączenia";
+        if (msg.toLowerCase().includes("pin")) {
+          localStorage.removeItem(STORAGE_KEYS.pin);
+          state.pin = null;
+          showLockScreen(msg);
+        } else if (state.data) {
+          state.offlineMode = true;
+          if (!silent) showToast("Tryb offline — pokazano zapisane dane");
+        } else {
+          showLockScreen("Nie udało się pobrać danych: " + msg);
+        }
+      } finally {
+        state.loading = false;
+        updateSyncUI();
+      }
+    }
+
+    function updateSyncUI() {
+      const btn = document.getElementById("refreshBtn");
+      const dot = document.getElementById("statusDot");
+      const meta = document.getElementById("syncMetaText");
+      const sideMeta = document.getElementById("sidebarSyncText");
+
+      btn.classList.toggle("spin", state.loading);
+      dot.classList.toggle("offline", state.offlineMode);
+
+      let text = "Gotowe";
+      if (state.loading) text = "Synchronizacja…";
+      else if (state.offlineMode) text = "Offline · kopia z " + formatSyncTime(state.cachedAt);
+      else if (state.cachedAt) text = "Aktualizacja: " + formatSyncTime(state.cachedAt);
+
+      meta.textContent = text;
+      sideMeta.textContent = text;
+    }
+
+    // ==================== EKRANY ====================
+    function showLockScreen(errorMsg = "") {
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("lockUrlInput").value = state.apiUrl || DEFAULT_API_URL;
+      const errEl = document.getElementById("lockError");
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.classList.add("hidden");
+      }
+      setTimeout(() => document.getElementById("lockPinInput").focus(), 80);
+    }
+
+    function showApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+    }
+
+    function getCurrentEdition() {
+      if (!state.data || !state.data.editions.length) return null;
+      return state.data.editions.find(e => e.id === state.selectedEditionId) || state.data.editions[0];
+    }
+
+    // ==================== RENDEROWANIE ====================
+    function renderNavigation() {
+      const sideNav = document.getElementById("sidebarNav");
+      const bNav = document.getElementById("bottomNav");
+
+      sideNav.innerHTML = NAV_ITEMS.map(item => `
+        <button class="nav-item ${state.activeTab === item.id ? "active" : ""}" data-tab="${item.id}">
+          ${item.icon} <span>${item.label}</span>
+        </button>
+      `).join("");
+
+      bNav.innerHTML = NAV_ITEMS.map(item => `
+        <button class="bnav-btn ${state.activeTab === item.id ? "active" : ""}" data-tab="${item.id}">
+          ${item.icon} <span>${item.label}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+    }
+
+    function renderEditions() {
+      const editions = state.data?.editions || [];
+      const mobileBar = document.getElementById("mobileEditions");
+      const sideList = document.getElementById("sidebarEditions");
+
+      mobileBar.innerHTML = editions.map(ed => `
+        <button class="pill ${ed.id === state.selectedEditionId ? "active" : ""}" data-edition="${esc(ed.id)}">
+          ${esc(ed.id)}
+        </button>
+      `).join("");
+
+      sideList.innerHTML = editions.map(ed => `
+        <button class="nav-item ${ed.id === state.selectedEditionId ? "active" : ""}" data-edition="${esc(ed.id)}">
+          <span>${esc(ed.id)}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-edition]").forEach(btn => {
+        btn.onclick = () => {
+          state.selectedEditionId = btn.dataset.edition;
+          state.expandedMembers.clear();
+          renderAll();
+        };
+      });
+    }
+
+    function renderOverview(ed) {
+      const activeContributors = ed.members.filter(m => m.totalPaid > 0).length;
+      const totalAccExp = (ed.accountExpenses || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const shownExp = ed.totalMemberExpenses > 0 ? ed.totalMemberExpenses : totalAccExp;
+      const expSubtitle = ed.totalMemberExpenses > 0
+        ? "Rozliczone na uczestników"
+        : (totalAccExp > 0 ? "Wydatki z konta głównego" : "Brak wpisanych wydatków");
+
+      // Monthly totals for chart
+      const monthlyTotals = ed.months.map(m => {
+        const sum = ed.members.reduce((acc, mem) => acc + (Number(mem.monthly?.[m]) || 0), 0);
+        return { month: m, sum: Math.round(sum * 100) / 100 };
+      });
+      const maxMonth = Math.max(...monthlyTotals.map(x => x.sum), 1);
+
+      const sortedMembers = [...ed.members].sort((a, b) => b.totalPaid - a.totalPaid);
+      const maxMember = Math.max(...sortedMembers.map(m => m.totalPaid), 1);
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card hero">
+            <div class="kpi-label">Stan konta</div>
+            <div class="kpi-value accent num">${fmtPLN(ed.bankBalance)}</div>
+            <div class="kpi-sub">Komórka B2 w arkuszu</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Suma wpłat</div>
+            <div class="kpi-value sky num">${fmtPLN(ed.totalPaid)}</div>
+            <div class="kpi-sub">${activeContributors} z ${ed.members.length} osób wpłaciło</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Wydatki</div>
+            <div class="kpi-value amber num">${fmtPLN(shownExp)}</div>
+            <div class="kpi-sub">${expSubtitle}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Po wydatkach</div>
+            <div class="kpi-value num">${fmtPLN(ed.totalAfterExpenses)}</div>
+            <div class="kpi-sub">Suma sald uczestników</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Wpłaty miesięczne</div>
+                <div class="card-subtitle">Łączne wpływy ekipy w każdym miesiącu</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="bar-chart">
+                ${monthlyTotals.map(item => {
+                  const pct = item.sum > 0 ? Math.max(4, Math.round((item.sum / maxMonth) * 100)) : 0;
+                  return `
+                    <div class="bar-col" title="${esc(item.month)}: ${fmtPLN(item.sum)}">
+                      <div class="bar-val num">${item.sum > 0 ? fmtShortPLN(item.sum).replace(" zł", "") : ""}</div>
+                      <div class="bar-track">
+                        <div class="bar-fill ${item.sum === 0 ? "zero" : ""}" style="height:${pct}%"></div>
+                      </div>
+                      <div class="bar-lbl">${esc(shortMonth(item.month))}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Ranking wpłat</div>
+                <div class="card-subtitle">Wpłacono / saldo po wydatkach</div>
+              </div>
+            </div>
+            <div class="rank-list">
+              ${sortedMembers.map(m => {
+                const pct = m.totalPaid > 0 ? Math.max(3, Math.round((m.totalPaid / maxMember) * 100)) : 0;
+                return `
+                  <div class="rank-row">
+                    <div class="rank-top">
+                      <div class="rank-name">
+                        <span class="avatar">${esc(initials(m.name))}</span>
+                        <span>${esc(m.name)}</span>
+                      </div>
+                      <div class="rank-amounts num">
+                        ${fmtPLN(m.totalPaid)}
+                        <div class="rank-sub">Zostało: ${fmtPLN(m.afterExpenses)}</div>
+                      </div>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-bar" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPayments(ed) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = ed.members.filter(m => {
+        if (state.hideZero && m.totalPaid <= 0) return false;
+        if (q && !m.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const toolbar = `
+        <div class="toolbar">
+          <input id="memberSearch" class="input search-input" type="search" placeholder="Szukaj uczestnika…" value="${esc(state.searchQuery)}" />
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <label class="toggle-chip">
+              <input type="checkbox" id="hideZeroCheck" ${state.hideZero ? "checked" : ""} />
+              Ukryj 0 zł
+            </label>
+            <div class="segmented">
+              <button class="seg-btn ${state.paymentsMode === "cards" ? "active" : ""}" data-pmode="cards">Karty</button>
+              <button class="seg-btn ${state.paymentsMode === "table" ? "active" : ""}" data-pmode="table">Tabela</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        return toolbar + `<div class="card empty-box">Brak uczestników spełniających kryteria.</div>`;
+      }
+
+      if (state.paymentsMode === "cards") {
+        const cardsHtml = filtered.map(m => {
+          const isOpen = state.expandedMembers.has(m.name);
+          const monthsCount = ed.months.filter(mo => (Number(m.monthly?.[mo]) || 0) > 0).length;
+          const balClass = m.afterExpenses > 0 ? "green" : (m.afterExpenses < 0 ? "rose" : "muted");
+          const expEntries = Object.entries(m.expenses || {}).filter(([, v]) => Number(v) > 0);
+
+          return `
+            <div class="member-card ${isOpen ? "open" : ""}">
+              <button class="member-summary" data-toggle-member="${esc(m.name)}">
+                <div class="member-left">
+                  <span class="avatar">${esc(initials(m.name))}</span>
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:15px;">${esc(m.name)}</div>
+                    <div style="font-size:12px; color:var(--text-muted);">${monthsCount} wpłat · wydatki ${fmtShortPLN(m.totalExpenses)}</div>
+                  </div>
+                </div>
+                <div class="member-stats">
+                  <div style="text-align:right;">
+                    <div class="num" style="font-weight:800; font-size:15px;">${fmtPLN(m.totalPaid)}</div>
+                    <span class="badge ${balClass} num">Po wyd.: ${fmtShortPLN(m.afterExpenses)}</span>
+                  </div>
+                  <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </button>
+              <div class="member-body">
+                <div class="months-grid">
+                  ${ed.months.map(mo => {
+                    const v = Number(m.monthly?.[mo]) || 0;
+                    return `
+                      <div class="month-chip ${v > 0 ? "paid" : ""}">
+                        <span class="month-chip-name">${esc(shortMonth(mo))}</span>
+                        <span class="month-chip-val num">${v > 0 ? fmtShortPLN(v) : "—"}</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+                ${expEntries.length ? `
+                  <div class="sub-exp-list">
+                    ${expEntries.map(([k, v]) => `<span class="badge amber num">${esc(k)}: ${fmtShortPLN(v)}</span>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return toolbar + `<div class="member-cards">${cardsHtml}</div>`;
+      }
+
+      // Table mode
+      const monthSums = ed.months.map(mo => filtered.reduce((s, m) => s + (Number(m.monthly?.[mo]) || 0), 0));
+      const sumPaid = filtered.reduce((s, m) => s + m.totalPaid, 0);
+      const sumAfter = filtered.reduce((s, m) => s + m.afterExpenses, 0);
+
+      return toolbar + `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kto</th>
+                ${ed.months.map(mo => `<th>${esc(shortMonth(mo))}</th>`).join("")}
+                <th>Suma</th>
+                <th>Po wydatkach</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(m => `
+                <tr>
+                  <td>${esc(m.name)}</td>
+                  ${ed.months.map(mo => {
+                    const v = Number(m.monthly?.[mo]) || 0;
+                    return `<td class="num ${v > 0 ? "cell-paid" : "cell-zero"}">${v > 0 ? fmtShortPLN(v).replace(" zł", "") : "·"}</td>`;
+                  }).join("")}
+                  <td class="num" style="font-weight:800;">${fmtPLN(m.totalPaid)}</td>
+                  <td class="num"><span class="badge ${m.afterExpenses > 0 ? "green" : "muted"}">${fmtPLN(m.afterExpenses)}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Razem</td>
+                ${monthSums.map(s => `<td class="num">${s > 0 ? fmtShortPLN(s).replace(" zł", "") : "·"}</td>`).join("")}
+                <td class="num">${fmtPLN(sumPaid)}</td>
+                <td class="num">${fmtPLN(sumAfter)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderExpenses(ed) {
+      const accExp = ed.accountExpenses || [];
+      const cats = (ed.expenseCategories || []).map(cat => {
+        const total = ed.members.reduce((s, m) => s + (Number(m.expenses?.[cat]) || 0), 0);
+        const count = ed.members.filter(m => (Number(m.expenses?.[cat]) || 0) > 0).length;
+        return { name: cat, total: Math.round(total * 100) / 100, count };
+      }).filter(c => c.total > 0);
+
+      const totalCatExp = cats.reduce((s, c) => s + c.total, 0);
+      const maxCat = Math.max(...cats.map(c => c.total), 1);
+
+      const accHtml = accExp.length ? `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Wydatki z konta głównego</div>
+              <div class="card-subtitle">Zaliczki i większe płatności z lewej tabeli arkusza</div>
+            </div>
+          </div>
+          <div class="rank-list">
+            ${accExp.map(item => `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px; background:var(--bg-input); border-radius:12px; border:1px solid var(--border);">
+                <div>
+                  <div style="font-weight:700;">${esc(item.name)}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">
+                    ${item.balanceAfter !== null && item.balanceAfter !== undefined ? "Stan konta po: " + fmtPLN(item.balanceAfter) : "Oczekuje na rozliczenie"}
+                  </div>
+                </div>
+                <span class="badge ${item.amount > 0 ? "amber" : "muted"} num" style="font-size:13.5px;">
+                  ${item.amount > 0 ? fmtPLN(item.amount) : "0,00 zł"}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      ` : "";
+
+      const catsHtml = `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Kategorie wydatków</div>
+              <div class="card-subtitle">Łącznie rozpisane: <strong class="num">${fmtPLN(totalCatExp)}</strong></div>
+            </div>
+          </div>
+          ${cats.length ? `
+            <div class="rank-list">
+              ${cats.map(c => {
+                const pct = Math.max(4, Math.round((c.total / maxCat) * 100));
+                const share = totalCatExp > 0 ? Math.round((c.total / totalCatExp) * 100) : 0;
+                return `
+                  <div class="rank-row">
+                    <div class="rank-top">
+                      <div style="font-weight:600;">${esc(c.name)} <span class="rank-sub">(${c.count} os.)</span></div>
+                      <div class="rank-amounts num">${fmtPLN(c.total)} <span class="rank-sub">· ${share}%</span></div>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-bar amber" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="empty-box">Brak wpisanych wydatków w tej edycji.</div>`}
+        </section>
+      `;
+
+      const membersWithExp = ed.members.filter(m => m.totalExpenses > 0);
+      const breakdownTable = membersWithExp.length ? `
+        <section class="card" style="padding:0; overflow:hidden;">
+          <div class="card-header" style="padding:18px 18px 0;">
+            <div>
+              <div class="card-title">Rozbicie wydatków na uczestników</div>
+              <div class="card-subtitle">Kto w jakich kosztach partycypował</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="border:none; border-radius:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kto</th>
+                  ${cats.map(c => `<th>${esc(c.name)}</th>`).join("")}
+                  <th>Wydatki razem</th>
+                  <th>Po wydatkach</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${membersWithExp.map(m => `
+                  <tr>
+                    <td>${esc(m.name)}</td>
+                    ${cats.map(c => {
+                      const v = Number(m.expenses?.[c.name]) || 0;
+                      return `<td class="num ${v > 0 ? "" : "cell-zero"}">${v > 0 ? fmtShortPLN(v).replace(" zł", "") : "·"}</td>`;
+                    }).join("")}
+                    <td class="num" style="font-weight:800; color:var(--amber);">${fmtPLN(m.totalExpenses)}</td>
+                    <td class="num"><span class="badge ${m.afterExpenses > 0 ? "green" : "muted"}">${fmtPLN(m.afterExpenses)}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ` : "";
+
+      return `<div class="grid-2">${catsHtml}${accHtml}</div>${breakdownTable}`;
+    }
+
+    function renderPlaces() {
+      const places = state.data?.places || [];
+      if (!places.length) {
+        return `<div class="card empty-box">Zakładka „Miejsca” w arkuszu jest obecnie pusta.</div>`;
+      }
+
+      return `
+        <div class="places-list">
+          ${places.map(raw => {
+            const isUrl = /^https?:\/\//i.test(raw);
+            if (!isUrl) {
+              return `
+                <div class="place-card">
+                  <div>
+                    <div class="place-domain">${esc(raw)}</div>
+                    <div class="place-url">Notatka z zakładki Miejsca</div>
+                  </div>
+                </div>
+              `;
+            }
+            let cleanHref = raw;
+            let host = raw;
+            let prettyPath = "";
+            try {
+              const u = new URL(raw);
+              u.searchParams.delete("fbclid");
+              ["utm_source", "utm_medium", "utm_campaign"].forEach(k => u.searchParams.delete(k));
+              cleanHref = u.toString();
+              host = u.hostname.replace(/^www\./, "");
+              prettyPath = (u.pathname !== "/" ? u.pathname : "") + (u.search || "");
+            } catch {}
+
+            return `
+              <a class="place-card" href="${esc(cleanHref)}" target="_blank" rel="noopener noreferrer">
+                <div style="min-width:0;">
+                  <div class="place-domain">${esc(host)}</div>
+                  <div class="place-url">${esc(prettyPath || cleanHref)}</div>
+                </div>
+                <svg style="flex-shrink:0; color:var(--sky);" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderNavigation();
+      renderEditions();
+      updateSyncUI();
+
+      const ed = getCurrentEdition();
+      const titleEl = document.getElementById("topTitle");
+      const main = document.getElementById("mainContent");
+
+      if (!ed) {
+        titleEl.textContent = "Szwagrówka";
+        main.innerHTML = `<div class="card empty-box">Brak danych do wyświetlenia. Kliknij odśwież.</div>`;
+        return;
+      }
+
+      titleEl.textContent = state.activeTab === "places" ? "Miejsca" : ed.id;
+
+      if (state.activeTab === "overview") main.innerHTML = renderOverview(ed);
+      else if (state.activeTab === "payments") main.innerHTML = renderPayments(ed);
+      else if (state.activeTab === "expenses") main.innerHTML = renderExpenses(ed);
+      else if (state.activeTab === "places") main.innerHTML = renderPlaces();
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      const search = document.getElementById("memberSearch");
+      if (search) {
+        search.oninput = (e) => {
+          const pos = e.target.selectionStart;
+          state.searchQuery = e.target.value;
+          renderAll();
+          const el = document.getElementById("memberSearch");
+          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        };
+      }
+
+      const hideZero = document.getElementById("hideZeroCheck");
+      if (hideZero) {
+        hideZero.onchange = (e) => {
+          state.hideZero = e.target.checked;
+          renderAll();
+        };
+      }
+
+      document.querySelectorAll("[data-pmode]").forEach(btn => {
+        btn.onclick = () => {
+          state.paymentsMode = btn.dataset.pmode;
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll("[data-toggle-member]").forEach(btn => {
+        btn.onclick = () => {
+          const name = btn.dataset.toggleMember;
+          if (state.expandedMembers.has(name)) state.expandedMembers.delete(name);
+          else state.expandedMembers.add(name);
+          renderAll();
+        };
+      });
+    }
+
+    // ==================== MODAL USTAWIEŃ & ZDARZENIA ====================
+    function openSettings() {
+      document.getElementById("settingsError").classList.add("hidden");
+      document.getElementById("settingsPin").value = state.pin || "";
+      document.getElementById("settingsUrl").value = state.apiUrl || DEFAULT_API_URL;
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    document.getElementById("settingsBtn").onclick = openSettings;
+    document.getElementById("sidebarSettingsBtn").onclick = openSettings;
+    document.getElementById("closeSettingsBtn").onclick = closeSettings;
+    document.getElementById("settingsModal").onclick = (e) => {
+      if (e.target.id === "settingsModal") closeSettings();
+    };
+
+    document.getElementById("resetDefaultUrlBtn").onclick = () => {
+      document.getElementById("settingsUrl").value = DEFAULT_API_URL;
+    };
+
+    document.getElementById("saveSettingsBtn").onclick = async () => {
+      const newPin = document.getElementById("settingsPin").value.trim();
+      const newUrl = document.getElementById("settingsUrl").value.trim() || DEFAULT_API_URL;
+      const errEl = document.getElementById("settingsError");
+      const btn = document.getElementById("saveSettingsBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Sprawdzanie…";
+      errEl.classList.add("hidden");
+
+      try {
+        const data = await fetchFromSheet(newUrl, newPin);
+        state.apiUrl = newUrl;
+        state.pin = newPin;
+        state.offlineMode = false;
+        localStorage.setItem(STORAGE_KEYS.apiUrl, newUrl);
+        localStorage.setItem(STORAGE_KEYS.pin, newPin);
+        saveCache(data);
+        closeSettings();
+        showApp();
+        renderAll();
+        showToast("Zapisano i zsynchronizowano");
+      } catch (err) {
+        errEl.textContent = err.message || "Nie udało się połączyć z arkuszem";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Zapisz i odśwież";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEYS.pin);
+      localStorage.removeItem(STORAGE_KEYS.cache);
+      state.pin = null;
+      state.data = null;
+      state.cachedAt = null;
+      closeSettings();
+      showLockScreen();
+    };
+
+    document.getElementById("refreshBtn").onclick = () => refreshData();
+    document.getElementById("sidebarRefreshBtn").onclick = () => refreshData();
+
+    document.getElementById("themeToggleBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "light" ? "dark" : "light");
+    };
+
+    // Lock screen interactions
+    document.getElementById("toggleLockPin").onclick = () => {
+      const inp = document.getElementById("lockPinInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+
+    document.getElementById("toggleAdvancedBtn").onclick = () => {
+      document.getElementById("lockAdvancedWrap").classList.toggle("hidden");
+    };
+
+    document.getElementById("lockForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("lockPinInput").value.trim();
+      const url = document.getElementById("lockUrlInput").value.trim() || DEFAULT_API_URL;
+      const errEl = document.getElementById("lockError");
+      const btn = document.getElementById("lockSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Łączenie z arkuszem…";
+      errEl.classList.add("hidden");
+
+      try {
+        const data = await fetchFromSheet(url, pin);
+        state.apiUrl = url;
+        state.pin = pin;
+        state.offlineMode = false;
+        localStorage.setItem(STORAGE_KEYS.apiUrl, url);
+        localStorage.setItem(STORAGE_KEYS.pin, pin);
+        saveCache(data);
+        showApp();
+        renderAll();
+      } catch (err) {
+        errEl.textContent = err.message || "Nie udało się pobrać danych";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Otwórz rozliczenia";
+      }
+    };
+
+    // ==================== START APLIKACJI ====================
+    (function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
+      applyTheme(savedTheme);
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      const hasCache = loadCache();
+      if (hasCache && state.pin !== null) {
+        showApp();
+        renderAll();
+        refreshData({ silent: true });
+      } else if (state.pin !== null) {
+        showApp();
+        renderAll();
+        refreshData({ silent: true });
+      } else {
+        showLockScreen();
+      }
+    })();
+  </script>
+</body>
+</html>

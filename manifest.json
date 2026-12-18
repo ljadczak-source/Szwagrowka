@@ -1,16 +1,26 @@
 {
   "name": "Szwagrówka — Rozliczenia",
   "short_name": "Szwagrówka",
+  "description": "Składki, wydatki i rozliczenia corocznej imprezy szwagrowej.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
   "orientation": "any",
+  "lang": "pl",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2382/2382461.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
